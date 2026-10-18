@@ -91,7 +91,7 @@
                                 <tr>
                                     <th>#</th>
                                     <th>[[#{producto.descripcion}]]</th>
-                                    <th>[[#{producto.precio}]]</th>
+                                    <th>[[#{p roducto.precio}]]</th>
                                     <th>[[#{producto.existencias}]]</th>
                                     <th>[[#{producto.total}]]</th>
                                     <th>[[#{producto.imagen}]]</th>
@@ -103,7 +103,7 @@
                             <tbody>
                                 <tr th:each="p : ${productos}">
                                     <td>[[${p.idProducto}]]</td>
-                                    <td>[[${p.descripcion}]]</td>
+                                    <td>[[${p.categoria.descripcion}]]</td>
                                     <td class="text-end">[[${#numbers.formatCurrency(p.precio)}]]</td>
                                     <td class="text-center">[[${p.existencias}]]</td>
                                     <td class="text-end">[[${#numbers.formatCurrency(p.precio*p.existencias)}]]</td>
@@ -111,7 +111,7 @@
                                              th:src="${p.rutaImagen}"
                                              alt="Imagen de producto"
                                              height="75"/></td>
-                                    <td>[[${p.idCategoria}]]</td>
+                                    <td th:text="${p.categoria != null ? p.categoria.descripcion : ''}"></td>
                                     <td th:text="${p.activo} ? 'Activa':'Inactiva'"></td>
                                     <td sec:authorize="hasRole('ROLE_ADMIN')">
                                         <button type="button" class="btn btn-danger"
@@ -127,7 +127,7 @@
                                                 data-modo="editar"
                                                 th:data-titulo="#{accion.actualizar}"
                                                 th:data-id="${p.idProducto}"
-                                                th:data-categoria-id="${p.idCategoria}"
+                                                th:data-categoria-id="${p.categoria != null ? p.categoria.idCategoria : ''}"
                                                 th:data-descripcion="${p.descripcion}"
                                                 th:data-detalle="${p.detalle}"
                                                 th:data-precio="${p.precio}"
