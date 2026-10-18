@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface CategoriaRepository extends JpaRepository<Categoria, Integer> {
-
+    //Consulta para recurar categorias activas
     public List<Categoria> findByActivoTrue();
 }
