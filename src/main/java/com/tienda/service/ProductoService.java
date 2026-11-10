@@ -25,7 +25,7 @@ public class ProductoService {
 
     @Transactional(readOnly = true)
     public List<Producto> getProductos(boolean activo) {
-        if (activo) {
+        if (activo) { //Sólo activos...
             return productoRepository.findByActivoTrue();
         }
         return productoRepository.findAll();
@@ -38,32 +38,40 @@ public class ProductoService {
 
     @Transactional
     public void save(Producto producto, MultipartFile imagenFile) {
-        producto = productoRepository.save(producto);
-        if (!imagenFile.isEmpty()) { //Si no está vacío... pasaron una imagen...            
+        // Si se está modificando y no se envió una ruta de imagen, se conserva la que ya existe
+        if (producto.getIdProducto() != null
+                && (producto.getRutaImagen() == null || producto.getRutaImagen().isBlank())) {
+            productoRepository.findById(producto.getIdProducto())
+                    .ifPresent(actual -> producto.setRutaImagen(actual.getRutaImagen()));
+        }
+
+        Producto guardado = productoRepository.save(producto);
+
+        if (imagenFile != null && !imagenFile.isEmpty()) { //Si pasaron una imagen...
             try {
                 String rutaImagen = firebaseStorageService.uploadImage(
-                        imagenFile, "producto",
-                        producto.getIdProducto());
-                producto.setRutaImagen(rutaImagen);
-                productoRepository.save(producto);
+                        imagenFile, "producto", guardado.getIdProducto());
+                guardado.setRutaImagen(rutaImagen);
+                productoRepository.save(guardado);
             } catch (IOException e) {
-
+                // No se oculta el error: se revierte la transacción y se informa
+                throw new IllegalStateException("No se pudo subir la imagen del producto.", e);
             }
         }
     }
 
     @Transactional
     public void delete(Integer idProducto) {
-        // Verifica si la categoría existe antes de intentar eliminarlo
-        if (!productoRepository.existsById(idProducto)) {
-            // Lanza una excepción para indicar que el usuario no fue encontrado
-            throw new IllegalArgumentException("La categoría con ID " + idProducto + " no existe.");
+        // Verifica si el producto existe antes de intentar eliminarlo
+        if (idProducto == null || !productoRepository.existsById(idProducto)) {
+            throw new IllegalArgumentException("El producto con ID " + idProducto + " no existe.");
         }
         try {
             productoRepository.deleteById(idProducto);
+            // Fuerza el DELETE ahora para que el error de integridad se capture aquí
+            productoRepository.flush();
         } catch (DataIntegrityViolationException e) {
-            // Lanza una nueva excepción para encapsular el problema de integridad de datos
-            throw new IllegalStateException("No se puede eliminar la producto. Tiene datos asociados.", e);
+            throw new IllegalStateException("No se puede eliminar el producto. Tiene datos asociados.", e);
         }
     }
 
@@ -81,5 +89,4 @@ public class ProductoService {
     public List<Producto> consultaSQL(BigDecimal precioInf, BigDecimal precioSup) {
         return productoRepository.consultaSQL(precioInf, precioSup);
     }
-
 }
