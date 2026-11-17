@@ -27,7 +27,12 @@ public class SecurityConfig {
                         "/producto/guardar", "/producto/eliminar", "/producto/modificar/**").hasRole("ADMIN")
                 .requestMatchers("/categoria/listado", "/producto/listado").hasAnyRole("ADMIN", "VENDEDOR")
                 .anyRequest().authenticated())
-                .formLogin(form -> form.defaultSuccessUrl("/", true).permitAll())
+                .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .defaultSuccessUrl("/", true)
+                .failureUrl("/login?error=true")
+                .permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/").permitAll());
         return http.build();
     }
