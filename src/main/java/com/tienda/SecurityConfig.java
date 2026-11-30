@@ -20,11 +20,12 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index", "/login", "/registro/**", "/consultas/**",
+                .requestMatchers("/", "/index", "/login", "/registro/**", "/consultas/**", "/carrito/**",
                         "/css/**", "/js/**", "/img/**", "/fav/**", "/videos/**", "/audios/**",
                         "/webjars/**", "/error").permitAll()
                 .requestMatchers("/categoria/guardar", "/categoria/eliminar", "/categoria/modificar/**",
                         "/producto/guardar", "/producto/eliminar", "/producto/modificar/**").hasRole("ADMIN")
+                .requestMatchers("/constante/**", "/usuario_rol/**").hasRole("ADMIN")
                 .requestMatchers("/categoria/listado", "/producto/listado").hasAnyRole("ADMIN", "VENDEDOR")
                 .anyRequest().authenticated())
                 .formLogin(form -> form
